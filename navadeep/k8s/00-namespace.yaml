@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    tier: observability
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+  labels:
+    tier: microservices

@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aiops-sentinel
+  namespace: monitoring
+  labels:
+    app: aiops-sentinel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aiops-sentinel
+  template:
+    metadata:
+      labels:
+        app: aiops-sentinel
+    spec:
+      containers:
+        - name: aiops-engine
+          image: aiops-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PROMETHEUS_URL
+              value: "http://prometheus-service.monitoring.svc.cluster.local:9090"
+            - name: OTEL_ENDPOINT
+              value: "http://otel-collector-service.monitoring.svc.cluster.local:4318"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aiops-sentinel-service
+  namespace: monitoring
+spec:
+  selector:
+    app: aiops-sentinel
+  ports:
+    - port: 8000
+      targetPort: 8000
